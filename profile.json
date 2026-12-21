@@ -7,26 +7,26 @@
     {
       "title": "",
       "rows": [
-        ["OS", "Windows, Linux"],
+        ["OS", "Windows 11"],
         ["Uptime", "{uptime}"],
         ["Host", "Planet Earth"],
-        ["Kernel", "Student & Developer"],
+        ["Kernel", "Minecraft Plugin Dev"],
         ["IDE", "VS Code"]
       ]
     },
     {
       "title": "",
       "rows": [
-        ["Languages.Programming", "Python, C++, JavaScript"],
-        ["Languages.Computer", "HTML, CSS, Markdown"],
+        ["Languages.Programming", "Java, Python"],
+        ["Languages.Computer", ""],
         ["Languages.Real", "中文, English"]
       ]
     },
     {
       "title": "",
       "rows": [
-        ["Focus.Learning", "Algorithms, Web Dev"],
-        ["Hobbies", "Coding, Games, Music"]
+        ["Focus.Learning", "Paper Plugins, 3D Models"],
+        ["Hobbies", ""]
       ]
     },
     {
