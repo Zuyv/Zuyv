@@ -28,10 +28,10 @@ FONT = ("ui-monospace,SFMono-Regular,'Cascadia Mono',Consolas,'DejaVu Sans Mono'
 THEMES = {
     "dark": dict(bg="#161b22", border="#30363d", text="#c9d1d9", key="#ffa657",
                  value="#a5d6ff", dots="#616e7f", add="#3fb950", dele="#f85149",
-                 art="#c9d1d9", btn_bg="#21262d"),
+                 art="#c9d1d9", art_fill="#545d68", btn_bg="#21262d"),
     "light": dict(bg="#f6f8fa", border="#d0d7de", text="#24292f", key="#953800",
                   value="#0a3069", dots="#8c959f", add="#1a7f37", dele="#cf222e",
-                  art="#57606a", btn_bg="#ffffff"),
+                  art="#57606a", art_fill="#b1bac4", btn_bg="#ffffff"),
 }
 
 # Right column (info) metrics
@@ -238,13 +238,22 @@ def art_frames(profile, theme):
     return [lines], fs
 
 
-def svg_art(frames, x, y0, lh):
+def art_fill(profile):
+    """Optional second layer ("ascii_fill"), drawn under the art in a paler colour."""
+    src = profile.get("ascii_fill")
+    if not src or profile.get("ascii", "donut") == "donut":
+        return []
+    return (ROOT / src).read_text(encoding="utf-8").rstrip("\n").split("\n")
+
+
+def svg_art(frames, x, y0, lh, fill=()):
     def block(lines):
         return "".join(f'<tspan x="{x}" y="{y0 + i * lh:.1f}">{escape(l)}</tspan>'
                        for i, l in enumerate(lines))
 
     if len(frames) == 1:
-        return f'<text class="art" xml:space="preserve">{block(frames[0])}</text>'
+        under = f'<text class="art af" xml:space="preserve">{block(fill)}</text>\n' if fill else ""
+        return under + f'<text class="art" xml:space="preserve">{block(frames[0])}</text>'
     n, out = len(frames), []
     for i, fr in enumerate(frames):
         delay = i * SPIN_SECONDS / n - SPIN_SECONDS
@@ -259,7 +268,8 @@ def card(profile, stats, theme, today):
     lines = info_lines(profile, stats, today)
     frames, afs = art_frames(profile, theme)
     alh = afs * ALH / AFS
-    art_rows = max(len(f) for f in frames)
+    fill = art_fill(profile)
+    art_rows = max(len(f) for f in [*frames, fill])
     art_w = ART_COLS * ACW
     width = round(PAD + art_w + GAP + W * CW + PAD)
     height = round(max(len(lines) * LH, ART_ROWS * ALH) + 2 * PAD)
@@ -269,7 +279,7 @@ def card(profile, stats, theme, today):
     step = 100 / len(frames)
     style = f"""
 text{{font-family:{FONT};font-size:{FS}px;fill:{c['text']}}}
-.art{{font-size:{afs:.2f}px;fill:{c['art']}}}
+.art{{font-size:{afs:.2f}px;fill:{c['art']}}} .af{{fill:{c['art_fill']}}}
 .k{{fill:{c['key']}}} .v{{fill:{c['value']}}} .d{{fill:{c['dots']}}}
 .a{{fill:{c['add']}}} .x{{fill:{c['dele']}}} .t{{fill:{c['text']}}}
 .f{{opacity:0;animation:spin {SPIN_SECONDS}s steps(1,end) infinite}}
@@ -284,7 +294,7 @@ text{{font-family:{FONT};font-size:{FS}px;fill:{c['text']}}}
 <title id="title">{user}'s profile card</title>
 <style>{style}</style>
 <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="{c['bg']}" stroke="{c['border']}"/>
-{svg_art(frames, PAD, ay, alh)}
+{svg_art(frames, PAD, ay, alh, fill)}
 {body}
 </svg>
 """
