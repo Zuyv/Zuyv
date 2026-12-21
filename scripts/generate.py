@@ -224,18 +224,23 @@ def donut_frame(a, b, cols=ART_COLS, rows=ART_ROWS):
     return ["".join(r).rstrip() for r in out]
 
 
-def art_frames(profile):
+def art_frames(profile, theme):
+    """Return (frames, font size). "ascii" is "donut" or a text file path, which may
+    contain {theme} so dark and light cards can use different shading."""
     src = profile.get("ascii", "donut")
     if src == "donut":
         return [donut_frame(1.0 + 2 * math.pi * f / FRAMES, 2 * math.pi * f / FRAMES)
-                for f in range(FRAMES)]
-    lines = (ROOT / src).read_text(encoding="utf-8").rstrip("\n").split("\n")
-    return [lines]
+                for f in range(FRAMES)], AFS
+    lines = (ROOT / src.format(theme=theme)).read_text(encoding="utf-8").rstrip("\n").split("\n")
+    cols = max(len(l) for l in lines)
+    # shrink the font so any art fits the same box as the donut
+    fs = min(AFS, ART_COLS * ACW / (cols * ACW / AFS), ART_ROWS * ALH / (len(lines) * ALH / AFS))
+    return [lines], fs
 
 
-def svg_art(frames, x, y0):
+def svg_art(frames, x, y0, lh):
     def block(lines):
-        return "".join(f'<tspan x="{x}" y="{y0 + i * ALH}">{escape(l)}</tspan>'
+        return "".join(f'<tspan x="{x}" y="{y0 + i * lh:.1f}">{escape(l)}</tspan>'
                        for i, l in enumerate(lines))
 
     if len(frames) == 1:
@@ -249,20 +254,22 @@ def svg_art(frames, x, y0):
 
 
 # ---------------------------------------------------------------- card
-def card(profile, stats, theme, frames, today):
+def card(profile, stats, theme, today):
     c = THEMES[theme]
     lines = info_lines(profile, stats, today)
+    frames, afs = art_frames(profile, theme)
+    alh = afs * ALH / AFS
     art_rows = max(len(f) for f in frames)
     art_w = ART_COLS * ACW
     width = round(PAD + art_w + GAP + W * CW + PAD)
-    height = round(max(len(lines) * LH, art_rows * ALH) + 2 * PAD)
+    height = round(max(len(lines) * LH, ART_ROWS * ALH) + 2 * PAD)
     rx = PAD + art_w + GAP
     ry = round((height - len(lines) * LH) / 2 + FS)
-    ay = round((height - art_rows * ALH) / 2 + AFS)
+    ay = (height - art_rows * alh) / 2 + afs
     step = 100 / len(frames)
     style = f"""
 text{{font-family:{FONT};font-size:{FS}px;fill:{c['text']}}}
-.art{{font-size:{AFS}px;fill:{c['art']}}}
+.art{{font-size:{afs:.2f}px;fill:{c['art']}}}
 .k{{fill:{c['key']}}} .v{{fill:{c['value']}}} .d{{fill:{c['dots']}}}
 .a{{fill:{c['add']}}} .x{{fill:{c['dele']}}} .t{{fill:{c['text']}}}
 .f{{opacity:0;animation:spin {SPIN_SECONDS}s steps(1,end) infinite}}
@@ -277,7 +284,7 @@ text{{font-family:{FONT};font-size:{FS}px;fill:{c['text']}}}
 <title id="title">{user}'s profile card</title>
 <style>{style}</style>
 <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="{c['bg']}" stroke="{c['border']}"/>
-{svg_art(frames, PAD, ay)}
+{svg_art(frames, PAD, ay, alh)}
 {body}
 </svg>
 """
@@ -332,9 +339,8 @@ def main():
     ASSETS.mkdir(exist_ok=True)
     STATS_FILE.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
 
-    frames = art_frames(profile)
     for theme in THEMES:
-        (ASSETS / f"card-{theme}.svg").write_text(card(profile, stats, theme, frames, today),
+        (ASSETS / f"card-{theme}.svg").write_text(card(profile, stats, theme, today),
                                                   encoding="utf-8")
         for b in profile["buttons"]:
             slug = re.sub(r"[^a-z0-9]+", "-", b["label"].lower()).strip("-")
@@ -347,7 +353,7 @@ def main():
                   lambda m: f"{m.group(1)}\n{readme_buttons(profile)}\n{m.group(2)}",
                   text, flags=re.S)
     readme.write_text(text, encoding="utf-8")
-    print(f"card built for {profile['username']}: {len(frames)} art frame(s)")
+    print(f"card built for {profile['username']} (art: {profile.get('ascii', 'donut')})")
 
 
 if __name__ == "__main__":
