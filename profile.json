@@ -1,0 +1,44 @@
+{
+  "username": "Zuyv",
+  "header": "zuyv@github",
+  "ascii": "donut",
+  "uptime_since": "",
+  "sections": [
+    {
+      "title": "",
+      "rows": [
+        ["OS", "Windows, Linux"],
+        ["Uptime", "{uptime}"],
+        ["Host", "Planet Earth"],
+        ["Kernel", "Student & Developer"],
+        ["IDE", "VS Code"]
+      ]
+    },
+    {
+      "title": "",
+      "rows": [
+        ["Languages.Programming", "Python, C++, JavaScript"],
+        ["Languages.Computer", "HTML, CSS, Markdown"],
+        ["Languages.Real", "中文, English"]
+      ]
+    },
+    {
+      "title": "",
+      "rows": [
+        ["Focus.Learning", "Algorithms, Web Dev"],
+        ["Hobbies", "Coding, Games, Music"]
+      ]
+    },
+    {
+      "title": "Contact",
+      "rows": [
+        ["GitHub", "github.com/Zuyv"]
+      ]
+    }
+  ],
+  "buttons": [
+    {"label": "REPOS", "icon": "folder", "url": "https://github.com/Zuyv?tab=repositories"},
+    {"label": "STARS", "icon": "star", "url": "https://github.com/Zuyv?tab=stars"},
+    {"label": "EMAIL", "icon": "mail", "url": ""}
+  ]
+}

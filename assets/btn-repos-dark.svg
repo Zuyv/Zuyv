@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="44" viewBox="0 0 260 44" role="img" aria-label="REPOS">
+<rect x="0.5" y="0.5" width="259" height="43" rx="6" fill="#21262d" stroke="#30363d"/>
+<rect x="1" y="40" width="258" height="3" fill="#ffa657"/>
+<g transform="translate(86.0 10) scale(0.92)" fill="none" stroke="#ffa657" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="118.0" y="27" font-family="ui-monospace,SFMono-Regular,'Cascadia Mono',Consolas,'DejaVu Sans Mono','Liberation Mono',Menlo,monospace" font-size="16" letter-spacing="2" fill="#c9d1d9">REPOS</text>
+</svg>
